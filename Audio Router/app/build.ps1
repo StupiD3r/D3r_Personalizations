@@ -31,7 +31,7 @@ foreach ($s in 16, 48, 128) { [IO.File]::WriteAllBytes("$ext\icon$s.png", (New-I
 
 $refs = @("/lib:$net\WPF", '/r:PresentationFramework.dll', '/r:PresentationCore.dll', '/r:WindowsBase.dll', '/r:System.Xaml.dll', '/r:System.Drawing.dll',
           '/r:UIAutomationTypes.dll', '/r:System.Windows.Forms.dll', "/resource:$src\Window.xaml,Window.xaml", "/resource:$ext\icon48.png,icon.png")
-& "$net\csc.exe" /nologo /optimize /platform:x64 /target:winexe "/win32icon:$src\app.ico" $refs "/out:$AppPath" "$src\Engine.cs" "$src\MainWindow.cs" "$src\Tray.cs" "$src\Program.cs"
+& "$net\csc.exe" /nologo /optimize /platform:x64 /target:winexe "/win32icon:$src\app.ico" $refs "/out:$AppPath" "$src\Engine.cs" "$src\MainWindow.cs" "$src\Tray.cs" "$src\Panel.cs" "$src\Program.cs"
 if ($LASTEXITCODE) { throw 'Build failed' }
 if ($TestOutput) {
     & "$net\csc.exe" /nologo /platform:x64 "/out:$TestOutput\EngineTest.exe" "$src\Engine.cs" "$PSScriptRoot\tests\EngineTest.cs"

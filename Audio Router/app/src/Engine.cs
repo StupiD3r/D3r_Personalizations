@@ -53,6 +53,7 @@ namespace AudioRouter
         readonly Dictionary<string, string> names = new Dictionary<string, string>();
         readonly uint ownPid = (uint)Process.GetCurrentProcess().Id;
         List<Session> sessions = new List<Session>();
+        readonly Stopwatch sessionAge = new Stopwatch();
 
         public bool IncludeSelf;
 
@@ -74,6 +75,8 @@ namespace AudioRouter
                 if (p.Length == 3) choices[p[0]] = new Choice { DeviceId = p[1] == "" ? null : p[1], Waiting = p[2] == "waiting" };
             }
         }
+
+        public bool HasWaiting { get { return choices.Values.Any(c => c.Waiting); } }
 
         void Remember(string path, string deviceId, bool waiting)
         {
@@ -153,6 +156,7 @@ namespace AudioRouter
             foreach (var app in apps.Values) ReadRoute(app);
 
             sessions = found;
+            sessionAge.Restart();
             snap.Apps = apps.Values.OrderBy(a => a.HasSession ? 0 : 1)
                 .ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             return snap;
@@ -199,6 +203,8 @@ namespace AudioRouter
 
         public void SetVolume(string appPath, float volume)
         {
+            // An app that just switched output has a new session that an older list would miss.
+            if (!sessionAge.IsRunning || sessionAge.ElapsedMilliseconds > 250) Refresh();
             var ctx = Guid.Empty;
             foreach (var s in sessions.Where(x => x.AppPath == appPath))
             {
@@ -265,13 +271,19 @@ namespace AudioRouter
             return app;
         }
 
-        static OutputDevice Describe(IMMDevice device, string id, bool isDefault)
+        readonly Dictionary<string, string[]> deviceNames = new Dictionary<string, string[]>();
+
+        OutputDevice Describe(IMMDevice device, string id, bool isDefault)
         {
+            string[] known;
+            if (deviceNames.TryGetValue(id, out known))
+                return new OutputDevice { Id = id, IsDefault = isDefault, Title = known[0], Detail = known[1] };
             IPropertyStore store;
             Check(device.OpenPropertyStore(0, out store));
             var d = new OutputDevice { Id = id, IsDefault = isDefault };
             d.Title = Read(store, new Guid("a45c254e-df1c-4efd-8020-67d146a850e0"), 2) ?? "Output";
             d.Detail = Read(store, new Guid("026e516e-b814-414b-83cd-856d6fef4822"), 2) ?? "";
+            deviceNames[id] = new[] { d.Title, d.Detail };
             return d;
         }
 

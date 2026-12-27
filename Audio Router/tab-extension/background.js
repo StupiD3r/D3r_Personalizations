@@ -29,6 +29,13 @@ async function toOffscreen(message) {
   return reply;
 }
 
+// The audio page takes memory, so close it once no tab is using it.
+async function closeIfIdle() {
+  if (!(await chrome.offscreen.hasDocument())) return;
+  const { count } = await toOffscreen({ type: 'count' });
+  if (count === 0) await chrome.offscreen.closeDocument();
+}
+
 function showBadge(tabId, route) {
   const text = !route ? '' : route.waiting ? '!' : '♪';
   // The tab may have closed in the meantime.
@@ -61,6 +68,7 @@ async function set({ tabId, sinkId, volume }) {
   if (next.sinkId === '' && next.volume === 1) {
     if (await chrome.offscreen.hasDocument()) await toOffscreen({ type: 'release', tabId });
     await save(tabId, null);
+    await closeIfIdle();
     return { waiting: false };
   }
   await ensureOffscreen();
@@ -69,6 +77,7 @@ async function set({ tabId, sinkId, volume }) {
   const streamId = active ? null : await captureId(tabId);
   if (!active && !streamId) {
     await save(tabId, { ...next, waiting: true });
+    await closeIfIdle();
     return { waiting: true };
   }
   await toOffscreen({ type: 'apply', tabId, streamId, ...next });
@@ -76,7 +85,12 @@ async function set({ tabId, sinkId, volume }) {
   return { waiting: false };
 }
 
-const handlers = { set, ended: ({ tabId }) => save(tabId, null) };
+async function ended({ tabId }) {
+  await save(tabId, null);
+  await closeIfIdle();
+}
+
+const handlers = { set, ended };
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message.target !== 'background' || !handlers[message.type]) return;

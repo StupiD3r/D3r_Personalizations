@@ -49,6 +49,7 @@ async function apply({ tabId, streamId, sinkId, volume }) {
 
 const handlers = {
   has: async ({ tabId }) => ({ active: active.has(tabId) }),
+  count: async () => ({ count: active.size }),
   apply,
   release: async ({ tabId }) => stop(tabId),
 };

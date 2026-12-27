@@ -131,8 +131,8 @@ try {
 
   const tabB = await run(popup, `t('B')[0]`);
   await cdp('Target.closeTarget', { targetId: pageB });
-  const clean = await until(() => run(offscreen, `!active.has(${tabB})`));
-  check('closing a tab cleans up', clean && !(await run(popup, `chrome.storage.session.get('routes').then((s) => ${tabB} in (s.routes || {}))`)));
+  const clean = await until(async () => !(await targets()).some((x) => x.url === `${origin}/offscreen.html`));
+  check('closing the last changed tab cleans up and unloads the audio page', clean && !(await run(popup, `chrome.storage.session.get('routes').then((s) => ${tabB} in (s.routes || {}))`)));
 } catch (e) {
   failures++;
   console.log(`FAIL  stopped early: ${e.message}`);

@@ -8,6 +8,7 @@ Open `Audio Router.exe`. A small panel opens in the bottom-right corner. Pick an
 
 - The panel hides when you click elsewhere, press Esc, or click the arrow at its top right. The app keeps running.
 - To open it again, click **^** on the taskbar and then the yellow ring icon. Drag that icon onto the taskbar to keep it in view.
+- While hidden, only the icon stays loaded (about 5 MB). The panel unloads 20 seconds after you close it, so it may take a moment to open.
 - To close the app, right-click the icon and choose **Quit**.
 - **Default** follows the Windows default output.
 - **Rename outputs** lets you give outputs your own names, such as "Headset".

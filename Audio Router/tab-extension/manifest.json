@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Audio Router",
+  "description": "Choose the speaker or headset and the volume for each browser tab.",
+  "version": "1.1.0",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "tabs", "tabCapture", "offscreen", "storage", "favicon"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "Tab audio" },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+A" } } },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}

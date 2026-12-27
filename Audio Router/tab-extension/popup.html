@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tab audio</title>
+<link rel="stylesheet" href="style.css">
+<body class="popup">
+  <div id="setup" class="notice" hidden>
+    <p>To choose speakers or a headset, let the browser show their names. Volume works without this.</p>
+    <button id="open-setup" class="primary">Set up outputs</button>
+  </div>
+  <div id="waiting" class="notice" role="status" hidden>
+    <p id="waiting-text"></p>
+    <button id="go" class="primary">Go to tab</button>
+  </div>
+  <p id="error" class="error" role="alert" hidden></p>
+  <main id="tabs"></main>
+  <script src="popup.js"></script>
+</body>
+</html>
